@@ -1,0 +1,87 @@
+const board = document.getElementById('game-board');
+const levelDisplay = document.getElementById('level');
+const turnsDisplay = document.getElementById('turns');
+
+let level = 1;
+let totalCards = 4;
+let turnsLeft;
+let cardValues = [];
+let flippedCards = [];
+let matchedCards = 0;
+
+function startLevel() {
+  board.innerHTML = '';
+  matchedCards = 0;
+  totalCards = 4 + (level - 1) * 2; // Each level adds 2 more cards
+  turnsLeft = totalCards + 6; // 5-6 more than card count
+  cardValues = generateCardValues(totalCards / 2);
+
+  levelDisplay.textContent = level;
+  turnsDisplay.textContent = turnsLeft;
+
+  cardValues.forEach((val, i) => {
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.dataset.value = val;
+
+    const front = document.createElement('div');
+    front.classList.add('front');
+    front.textContent = val;
+
+    const back = document.createElement('div');
+    back.classList.add('back');
+
+    card.appendChild(front);
+    card.appendChild(back);
+    card.addEventListener('click', () => flipCard(card));
+    board.appendChild(card);
+  });
+}
+
+function generateCardValues(pairCount) {
+  const values = [];
+  for (let i = 1; i <= pairCount; i++) {
+    values.push(i, i);
+  }
+  return values.sort(() => 0.5 - Math.random());
+}
+
+function flipCard(card) {
+  if (
+    card.classList.contains('flip') ||
+    flippedCards.length >= 2
+  ) return;
+
+  card.classList.add('flip');
+  flippedCards.push(card);
+
+  if (flippedCards.length === 2) {
+    turnsLeft--;
+    turnsDisplay.textContent = turnsLeft;
+    const [first, second] = flippedCards;
+
+    if (first.dataset.value === second.dataset.value) {
+      matchedCards += 2;
+      flippedCards = [];
+
+      if (matchedCards === totalCards) {
+        level++;
+        setTimeout(startLevel, 1000);
+      }
+    } else {
+      setTimeout(() => {
+        first.classList.remove('flip');
+        second.classList.remove('flip');
+        flippedCards = [];
+      }, 1000);
+    }
+
+    if (turnsLeft <= 0 && matchedCards < totalCards) {
+      alert('Game Over! Restarting from Level 1.');
+      level = 1;
+      setTimeout(startLevel, 1000);
+    }
+  }
+}
+
+startLevel();
